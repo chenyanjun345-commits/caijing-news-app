@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#080c18">
+<title>📊 財經情報站</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#080c18;--sur:#0f172a;--sur2:#1a2744;--sur3:#1e293b;
+  --blue:#3b82f6;--green:#10b981;--red:#ef4444;--yel:#f59e0b;--pur:#8b5cf6;
+  --tx:#e2e8f0;--tx2:#94a3b8;--mu:#475569;--bd:#1e293b;--bd2:#253556;
+  --r:12px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,'SF Pro','Noto Sans TC',sans-serif;min-height:100vh;padding-bottom:72px}
+
+/* HEADER */
+.hdr{position:sticky;top:0;z-index:100;background:rgba(8,12,24,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--bd);padding:10px 14px}
+.hdr-top{display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:8px}
+.logo h1{font-size:17px;font-weight:700;background:linear-gradient(135deg,#60a5fa,#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.live{background:var(--green);color:#fff;font-size:9px;font-weight:700;padding:2px 6px;border-radius:20px;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.5}}
+.acts{display:flex;gap:6px}
+.ic{background:var(--sur2);border:1px solid var(--bd2);border-radius:8px;color:var(--tx2);width:34px;height:34px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:15px}
+.ic:active{opacity:.7}
+.ic.on{color:var(--yel);border-color:var(--yel)}
+.upd{font-size:10px;color:var(--mu);margin-top:3px}
+
+/* TICKER */
+.twr{overflow:hidden;background:var(--sur);border-bottom:1px solid var(--bd)}
+.ttr{display:flex;animation:tick 50s linear infinite;width:max-content}
+.ttr:hover{animation-play-state:paused}
+.ti{display:flex;align-items:center;gap:5px;padding:7px 18px;white-space:nowrap;cursor:pointer;border-right:1px solid var(--bd)}
+.tn{font-size:11px;color:var(--tx2)}
+.tp{font-size:12px;font-weight:700}
+.tc{font-size:10px;font-weight:700;padding:1px 5px;border-radius:4px}
+.tc.up{color:var(--green);background:rgba(16,185,129,.15)}
+.tc.dn{color:var(--red);background:rgba(239,68,68,.15)}
+@keyframes tick{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+
+/* MOOD CARDS */
+.mds{padding:10px 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.mds::-webkit-scrollbar{display:none}
+.mc{background:var(--sur);border:1px solid var(--bd2);border-radius:var(--r);padding:10px 14px;min-width:120px;flex-shrink:0;cursor:pointer}
+.ml{font-size:10px;color:var(--tx2);margin-bottom:3px;font-weight:500}
+.mv{font-size:20px;font-weight:800}
+.md{font-size:10px;color:var(--mu);margin-top:2px}
+.bull{color:var(--green)}.bear{color:var(--red)}.neut{color:var(--yel)}
+
+/* TABS */
+.tbc{position:sticky;top:57px;z-index:99;background:var(--bg);border-bottom:1px solid var(--bd)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:0 10px}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:9px 12px;font-size:12px;font-weight:600;color:var(--tx2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;flex-shrink:0}
+.tab.on{color:var(--blue);border-color:var(--blue)}
+
+/* NEWS */
+.nf{padding:10px 14px;display:flex;flex-direction:column;gap:9px}
+.nc{background:var(--sur);border:1px solid var(--bd2);border-radius:var(--r);padding:12px;cursor:pointer;position:relative;overflow:hidden;transition:border-color .2s}
+.nc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.nc.bullish::before{background:var(--green)}
+.nc.bearish::before{background:var(--red)}
+.nc.neutral::before{background:var(--yel)}
+.nc:active{border-color:var(--blue)}
+.nm{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px}
+.ns{font-size:10px;font-weight:700;color:var(--blue);background:rgba(59,130,246,.13);padding:2px 7px;border-radius:20px}
+.nt{font-size:10px;color:var(--mu)}
+
+/* BILINGUAL TITLE */
+.tit-zh{font-size:14px;font-weight:700;line-height:1.55;color:var(--tx);margin-bottom:3px}
+.tit-en{font-size:11px;font-weight:400;line-height:1.5;color:var(--tx2);font-style:italic;margin-bottom:6px}
+.sum-zh{font-size:12px;color:var(--tx2);line-height:1.6;margin-bottom:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sum-en{font-size:10px;color:var(--mu);line-height:1.5;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:7px}
+.lang-div{height:1px;background:var(--bd);margin:5px 0;opacity:.6}
+.tling{font-size:10px;color:var(--mu);display:inline-flex;align-items:center;gap:3px;margin-bottom:3px}
+.tldot{width:5px;height:5px;background:var(--blue);border-radius:50%;animation:blink .8s infinite}
+
+.nfoot{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px}
+.ibadge{font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px}
+.ibadge.bullish{color:var(--green);background:rgba(16,185,129,.13);border:1px solid rgba(16,185,129,.25)}
+.ibadge.bearish{color:var(--red);background:rgba(239,68,68,.13);border:1px solid rgba(239,68,68,.25)}
+.ibadge.neutral{color:var(--yel);background:rgba(245,158,11,.13);border:1px solid rgba(245,158,11,.25)}
+.stag{font-size:9px;color:var(--mu);background:var(--sur3);padding:2px 6px;border-radius:8px}
+
+/* LOADING */
+.ldc{text-align:center;padding:36px 20px;color:var(--mu)}
+.spin{width:32px;height:32px;border:3px solid var(--bd2);border-top-color:var(--blue);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 10px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ANALYSIS BTN */
+.abtn{position:fixed;bottom:84px;right:14px;z-index:200;background:linear-gradient(135deg,var(--blue),var(--pur));color:#fff;border:none;border-radius:20px;padding:11px 18px;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(59,130,246,.4);display:flex;align-items:center;gap:6px}
+.abtn:active{transform:scale(.95)}
+
+/* ANALYSIS PANEL */
+.aov{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:300;opacity:0;pointer-events:none;transition:opacity .3s}
+.aov.show{opacity:1;pointer-events:all}
+.apn{position:fixed;bottom:0;left:0;right:0;background:var(--sur);border-radius:18px 18px 0 0;z-index:301;padding:0 0 30px;max-height:88vh;overflow-y:auto;transform:translateY(100%);transition:transform .4s cubic-bezier(.34,1.56,.64,1)}
+.apn.show{transform:translateY(0)}
+.pha{width:36px;height:4px;background:var(--bd2);border-radius:2px;margin:10px auto 14px}
+.phd{padding:0 14px 10px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center}
+.phd h2{font-size:16px;font-weight:700}
+.pcl{background:var(--sur2);border:none;color:var(--tx2);width:26px;height:26px;border-radius:50%;font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.apc{padding:14px}
+.as{margin-bottom:18px}
+.as h3{font-size:11px;font-weight:700;color:var(--tx2);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px}
+.sb{background:var(--sur2);border-radius:6px;height:9px;overflow:hidden;margin-bottom:5px}
+.sf{height:100%;border-radius:6px;transition:width 1s ease}
+.sl{display:flex;justify-content:space-between;font-size:10px;color:var(--mu)}
+.igrid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.iit{background:var(--sur2);border-radius:9px;padding:9px;text-align:center;border:1px solid var(--bd2)}
+.iit .ico{font-size:18px;margin-bottom:3px}
+.iit .nm{font-size:10px;color:var(--tx2);margin-bottom:2px;display:block}
+.iit .st{font-size:11px;font-weight:700}
+.up{color:var(--green)}.dn{color:var(--red)}.fl{color:var(--tx2)}
+.rl{display:flex;flex-direction:column;gap:7px}
+.ri{background:var(--sur2);border-radius:9px;padding:11px;border-left:3px solid var(--blue)}
+.ri.bull{border-color:var(--green)}.ri.bear{border-color:var(--red)}.ri.caut{border-color:var(--yel)}
+.ri h4{font-size:12px;font-weight:700;margin-bottom:3px}
+.ri p{font-size:11px;color:var(--tx2);line-height:1.6}
+.evl{display:flex;flex-direction:column;gap:5px}
+.evi{display:flex;align-items:flex-start;gap:8px;background:var(--sur2);border-radius:7px;padding:9px}
+.evd{width:7px;height:7px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.evd.hi{background:var(--red)}.evd.mi{background:var(--yel)}.evd.lo{background:var(--green)}
+.evt{font-size:11px;line-height:1.5;color:var(--tx2)}
+
+/* SETTINGS */
+.spn{position:fixed;inset:0;background:var(--bg);z-index:400;transform:translateX(100%);transition:transform .3s;overflow-y:auto;padding-bottom:40px}
+.spn.show{transform:translateX(0)}
+.shd{padding:14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--bd);position:sticky;top:0;background:var(--bg)}
+.shd h2{font-size:17px;font-weight:700}
+.sbk{background:var(--sur2);border:none;color:var(--tx2);width:30px;height:30px;border-radius:8px;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.ss{padding:14px}
+.ss h3{font-size:11px;font-weight:700;color:var(--mu);text-transform:uppercase;letter-spacing:.5px;margin-bottom:9px}
+.trow{display:flex;align-items:center;justify-content:space-between;padding:11px;background:var(--sur);border-radius:9px;margin-bottom:5px;border:1px solid var(--bd2)}
+.ti2 h4{font-size:13px;font-weight:600}
+.ti2 p{font-size:11px;color:var(--tx2);margin-top:1px}
+.tgl{width:42px;height:24px;background:var(--bd2);border-radius:12px;position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.tgl.on{background:var(--blue)}
+.tgl::after{content:'';position:absolute;width:18px;height:18px;background:#fff;border-radius:50%;top:3px;left:3px;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tgl.on::after{transform:translateX(18px)}
+
+/* BOTTOM NAV */
+.bnv{position:fixed;bottom:0;left:0;right:0;z-index:150;background:rgba(8,12,24,.97);backdrop-filter:blur(20px);border-top:1px solid var(--bd);display:flex;padding:6px 0 env(safe-area-inset-bottom)}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;cursor:pointer;color:var(--mu)}
+.ni.on{color:var(--blue)}
+.ni-ico{font-size:19px}
+.ni-lbl{font-size:9px;font-weight:600}
+
+/* TOAST */
+.toast{position:fixed;top:76px;left:50%;transform:translateX(-50%) translateY(-16px);background:var(--sur2);border:1px solid var(--bd2);border-radius:9px;padding:9px 14px;font-size:12px;color:var(--tx);z-index:500;opacity:0;transition:all .3s;pointer-events:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,.5)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ERROR */
+.err{background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.3);border-radius:8px;padding:9px 12px;margin:10px 14px;font-size:12px;color:#f87171}
+.emp{text-align:center;padding:40px 20px;color:var(--mu)}
+.el{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+.el a{background:var(--sur);border:1px solid var(--bd2);border-radius:8px;padding:10px 13px;color:var(--blue);text-decoration:none;font-size:12px}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="hdr-top">
+    <div class="logo">
+      <h1>📊 財經情報站</h1>
+      <span class="live">LIVE</span>
+    </div>
+    <div class="acts">
+      <div class="ic" id="nb" onclick="toggleNotif()" title="通知">🔔</div>
+      <div class="ic" onclick="refreshAll()" title="重整">🔄</div>
+      <div class="ic" onclick="openSettings()" title="設定">⚙️</div>
+    </div>
+  </div>
+  <div class="upd" id="upd">正在載入…</div>
+</div>
+
+<!-- TICKER -->
+<div class="twr"><div class="ttr" id="ttr">
+  <div class="ti"><span class="tn">⏳ 載入股價中</span></div>
+</div></div>
+
+<!-- MOOD -->
+<div class="mds">
+  <div class="mc" onclick="openAnalysis()">
+    <div class="ml">市場情緒</div>
+    <div class="mv neut" id="mood">⏳ 分析中</div>
+    <div class="md" id="moodd">載入新聞中…</div>
+  </div>
+  <div class="mc" onclick="openAnalysis()">
+    <div class="ml">📈 利多訊號</div>
+    <div class="mv bull" id="bcnt">0</div>
+    <div class="md">條正面消息</div>
+  </div>
+  <div class="mc" onclick="openAnalysis()">
+    <div class="ml">📉 利空訊號</div>
+    <div class="mv bear" id="rcnt">0</div>
+    <div class="md">條負面消息</div>
+  </div>
+  <div class="mc">
+    <div class="ml">🔔 重要事件</div>
+    <div class="mv" id="ecnt" style="color:var(--pur)">0</div>
+    <div class="md">今日值得關注</div>
+  </div>
+</div>
+
+<!-- TABS -->
+<div class="tbc">
+  <div class="tabs">
+    <div class="tab on"  onclick="switchTab('all',this)">🌐 全部</div>
+    <div class="tab" onclick="switchTab('business',this)">💼 商業</div>
+    <div class="tab" onclick="switchTab('policy',this)">🏛️ 政策</div>
+    <div class="tab" onclick="switchTab('taiwan',this)">🇹🇼 台灣</div>
+    <div class="tab" onclick="switchTab('us',this)">🇺🇸 美股</div>
+    <div class="tab" onclick="switchTab('global',this)">🌏 全球</div>
+  </div>
+</div>
+
+<!-- NEWS FEED -->
+<div class="nf" id="nf">
+  <div class="ldc"><div class="spin"></div>連接各大媒體中…<br><small style="margin-top:6px;display:block">Reuters · CNBC · 中央社 · Yahoo Finance</small></div>
+</div>
+
+<!-- ANALYSIS -->
+<button class="abtn" onclick="openAnalysis()">🤖 股市影響分析</button>
+<div class="aov" id="aov" onclick="closeAnalysis()"></div>
+<div class="apn" id="apn">
+  <div class="pha"></div>
+  <div class="phd">
+    <h2>🤖 AI 股市影響分析</h2>
+    <button class="pcl" onclick="closeAnalysis()">✕</button>
+  </div>
+  <div class="apc" id="apc"><div class="ldc"><div class="spin"></div>分析中…</div></div>
+</div>
+
+<!-- SETTINGS -->
+<div class="spn" id="spn">
+  <div class="shd">
+    <button class="sbk" onclick="closeSettings()">←</button>
+    <h2>⚙️ 設定</h2>
+  </div>
+  <div class="ss">
+    <h3>通知</h3>
+    <div class="trow">
+      <div class="ti2"><h4>重要新聞推播</h4><p>重大市場事件即時通知</p></div>
+      <div class="tgl" id="ntgl" onclick="toggleNotif()"></div>
+    </div>
+    <div class="trow">
+      <div class="ti2"><h4>自動更新</h4><p>每 5 分鐘重新整理</p></div>
+      <div class="tgl on" id="atgl" onclick="toggleAuto()"></div>
+    </div>
+  </div>
+  <div class="ss">
+    <h3>新聞來源</h3>
+    <div id="srctgls"></div>
+  </div>
+  <div class="ss">
+    <h3>關於</h3>
+    <div style="background:var(--sur);border-radius:9px;padding:13px;border:1px solid var(--bd2);font-size:12px;color:var(--tx2);line-height:1.9">
+      📊 財經情報站 v3.0（手機最佳化版）<br>
+      新聞來源：Reuters · CNBC · BBC · Yahoo Finance · 中央社<br>
+      翻譯：Google Translate（自動英→中）<br><br>
+      ⚠️ 本 App 僅供資訊參考，不構成投資建議
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bnv">
+  <div class="ni on"><div class="ni-ico">📰</div><div class="ni-lbl">新聞</div></div>
+  <div class="ni" onclick="window.open('https://finance.yahoo.com/markets/','_blank')">
+    <div class="ni-ico">📈</div><div class="ni-lbl">市場</div>
+  </div>
+  <div class="ni" onclick="openAnalysis()"><div class="ni-ico">🤖</div><div class="ni-lbl">分析</div></div>
+  <div class="ni" onclick="openSettings()"><div class="ni-ico">⚙️</div><div class="ni-lbl">設定</div></div>
+</div>
+
+<div class="toast" id="tst"></div>
+
+<script>
+/* ======================================================
+   SOURCES & STOCKS CONFIG
+   ====================================================== */
+const SOURCES = [
+  {id:'reuters-biz', name:'Reuters Business',  flag:'🌐', url:'https://feeds.reuters.com/reuters/businessNews',        lang:'en', cats:['business','global']},
+  {id:'reuters-pol', name:'Reuters Politics',   flag:'🏛️', url:'https://feeds.reuters.com/Reuters/PoliticsNews',       lang:'en', cats:['policy','global']},
+  {id:'cnbc',        name:'CNBC',               flag:'📺', url:'https://www.cnbc.com/id/100003114/device/rss/rss.html', lang:'en', cats:['business','us']},
+  {id:'yahoo',       name:'Yahoo Finance',      flag:'💹', url:'https://finance.yahoo.com/news/rssindex',              lang:'en', cats:['business','us']},
+  {id:'bbc',         name:'BBC Business',       flag:'🇬🇧', url:'https://feeds.bbci.co.uk/news/business/rss.xml',       lang:'en', cats:['business','global']},
+  {id:'cna-fin',     name:'中央社財經',          flag:'🇹🇼', url:'https://www.cna.com.tw/rssfeed/cna_finance.aspx',      lang:'zh', cats:['business','taiwan']},
+  {id:'cna-int',     name:'中央社國際',          flag:'🇹🇼', url:'https://www.cna.com.tw/rssfeed/cna_global.aspx',       lang:'zh', cats:['policy','global','taiwan']},
+];
+
+const STOCKS = [
+  {sym:'^TWII',name:'台灣加權',flag:'🇹🇼'},{sym:'^GSPC',name:'S&P 500',flag:'🇺🇸'},
+  {sym:'^IXIC',name:'NASDAQ', flag:'🇺🇸'},{sym:'^DJI', name:'DOW',    flag:'🇺🇸'},
+  {sym:'^N225',name:'日經225', flag:'🇯🇵'},{sym:'^HSI', name:'恆生',   flag:'🇭🇰'},
+  {sym:'TSM',  name:'台積電',  flag:'💎'}, {sym:'NVDA', name:'NVIDIA', flag:'🟢'},
+  {sym:'AAPL', name:'Apple',  flag:'🍎'}, {sym:'TSLA', name:'Tesla',  flag:'⚡'},
+];
+
+/* ======================================================
+   STATE
+   ====================================================== */
+let arts=[], curTab='all', notifOn=false, autoOn=true, timer=null;
+let srcCfg={}; SOURCES.forEach(s=>srcCfg[s.id]=true);
+const tCache={};
+
+/* ======================================================
+   JSONP HELPER (works on mobile file://)
+   ====================================================== */
+function jsonp(url, timeout=13000) {
+  return new Promise((resolve,reject)=>{
+    const cb='_cb'+Math.random().toString(36).slice(2,8);
+    const s=document.createElement('script');
+    const tid=setTimeout(()=>{ cleanup(); reject(new Error('timeout')); }, timeout);
+    function cleanup(){ clearTimeout(tid); delete window[cb]; s.parentNode&&s.parentNode.removeChild(s); }
+    window[cb]=(d)=>{ cleanup(); resolve(d); };
+    s.onerror=()=>{ cleanup(); reject(new Error('script error')); };
+    s.src=url+(url.includes('?')?'&':'?')+'callback='+cb;
+    document.head.appendChild(s);
+  });
+}
+
+/* ======================================================
+   RSS FETCHING — JSONP primary, fetch proxy fallback
+   ====================================================== */
+async function fetchRSS(src) {
+  // ── Method 1: JSONP via rss2json (works on iOS/Android) ──
+  try {
+    const data = await jsonp(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(src.url)}&count=20`);
+    if (data?.status==='ok' && data.items?.length>0) {
+      console.log('✅ JSONP',src.name, data.items.length);
+      return data.items.map(i=>makeArt(i,src));
+    }
+  } catch(e){ console.warn('JSONP fail',src.name,e.message); }
+
+  // ── Method 2: fetch via allorigins CORS proxy ──
+  for(const base of ['https://api.allorigins.win/get?url=','https://corsproxy.io/?']){
+    try{
+      const res=await fetch(base+encodeURIComponent(src.url),{signal:AbortSignal.timeout(12000)});
+      if(!res.ok) throw new Error('HTTP '+res.status);
+      const raw = base.includes('allorigins') ? (await res.json()).contents : await res.text();
+      if(!raw||raw.length<100) throw new Error('empty');
+      const items=parseXML(raw);
+      if(items.length>0){ console.log('✅ proxy',src.name); return items.map(i=>makeArt(i,src)); }
+    }catch(e){ console.warn('proxy fail',src.name,e.message); }
+  }
+  return [];
+}
+
+function parseXML(xml){
+  try{
+    const doc=new DOMParser().parseFromString(xml,'text/xml');
+    const els=[...doc.querySelectorAll('item'),...doc.querySelectorAll('entry')];
+    return els.slice(0,20).map(el=>{
+      const g=s=>el.querySelector(s)?.textContent?.trim()||'';
+      let link=g('link');
+      if(!link.startsWith('http')){const le=el.querySelector('link');link=le?.getAttribute('href')||le?.textContent?.trim()||'#';}
+      return{
+        title:g('title').replace(/<!\[CDATA\[|\]\]>/g,''),
+        link,
+        description:g('description')||g('summary')||g('content'),
+        pubDate:g('pubDate')||g('published')||g('updated')||new Date().toISOString(),
+        guid:g('guid')||g('id')||link,
+      };
+    });
+  }catch(e){return[];}
+}
+
+function makeArt(item,src){
+  const text=(item.title||'')+' '+(item.description||'');
+  const imp=analyzeImpact(text);
+  return{
+    id:item.guid||item.link||Math.random(),
+    title:item.title||'',
+    summary:strip(item.description||''),
+    link:item.link||'#',
+    pubDate:new Date(item.pubDate||Date.now()),
+    source:src.name, sourceId:src.id, lang:src.lang,
+    cats:src.cats, flag:src.flag,
+    impact:imp.type, impactLabel:imp.label, sectors:imp.sectors, weight:imp.weight,
+    zhTitle:null, zhSummary:null, translating:false,
+  };
+}
+function strip(h){return h.replace(/<[^>]*>/g,'').replace(/\s+/,' ').trim().slice(0,180);}
+
+/* ======================================================
+   IMPACT ANALYSIS
+   ====================================================== */
+const RULES={
+  bearish:[
+    {t:['升息','rate hike','hawkish','tightening','緊縮'],l:'升息壓力',s:['科技','房地產'],w:3},
+    {t:['關稅','tariff','trade war','貿易戰','制裁','sanction'],l:'貿易衝突',s:['出口','半導體'],w:3},
+    {t:['通膨','inflation','CPI'],l:'通膨風險',s:['消費','科技'],w:2},
+    {t:['衰退','recession','contraction'],l:'經濟衰退',s:['全市場'],w:4},
+    {t:['地緣政治','war','戰爭','invasion'],l:'地緣風險',s:['能源','航空'],w:3},
+    {t:['銀行危機','bank failure','credit crunch'],l:'金融風險',s:['金融'],w:4},
+    {t:['裁員','layoff','job cuts'],l:'就業疲軟',s:['消費'],w:2},
+  ],
+  bullish:[
+    {t:['降息','rate cut','dovish','寬鬆'],l:'降息利好',s:['科技','房地產'],w:3},
+    {t:['AI','人工智慧','artificial intelligence'],l:'AI題材',s:['科技','半導體'],w:2},
+    {t:['半導體','chip','TSMC','台積電'],l:'半導體利多',s:['半導體'],w:2},
+    {t:['beat expectations','超預期','earnings beat'],l:'財報亮眼',s:['個股'],w:2},
+    {t:['trade deal','貿易協議','agreement'],l:'貿易緩和',s:['出口'],w:3},
+    {t:['stimulus','刺激政策','infrastructure'],l:'財政刺激',s:['建築','金融'],w:2},
+  ],
+  neutral:[
+    {t:['Fed','FOMC','聯準會','央行'],l:'央行動態',s:['全市場'],w:1},
+    {t:['election','選舉','referendum'],l:'政治動態',s:['全市場'],w:1},
+    {t:['GDP','economic data'],l:'經濟數據',s:['全市場'],w:1},
+  ]
+};
+
+function analyzeImpact(text){
+  const lo=text.toLowerCase();
+  let bul=0,br=0; const secs=new Set();
+  for(const r of RULES.bearish) if(r.t.some(t=>lo.includes(t.toLowerCase()))){br+=r.w;r.s.forEach(s=>secs.add(s));}
+  for(const r of RULES.bullish) if(r.t.some(t=>lo.includes(t.toLowerCase()))){bul+=r.w;r.s.forEach(s=>secs.add(s));}
+  for(const r of RULES.neutral) if(r.t.some(t=>lo.includes(t.toLowerCase()))) r.s.forEach(s=>secs.add(s));
+  let type='neutral',label='➡️ 中性觀望';
+  if(br>bul*1.2){type='bearish';label='📉 潛在利空';}
+  else if(bul>br*1.2){type='bullish';label='📈 潛在利多';}
+  return{type,label,sectors:[...secs].slice(0,3),weight:Math.max(bul,br,1)};
+}
+
+/* ======================================================
+   TRANSLATION ENGINE (EN→ZH-TW)
+   ====================================================== */
+let tlQueue=[], tlRunning=false;
+
+function isChinese(t){ return /[\u4e00-\u9fa5]/.test(t); }
+
+async function translate(text){
+  if(!text||text.length<4||isChinese(text)) return null;
+  const key=text.slice(0,200);
+  if(tCache[key]) return tCache[key];
+  // Google unofficial translate (no key required)
+  const endpoints=[
+    async()=>{
+      const url=`https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-TW&dt=t&q=${encodeURIComponent(text.slice(0,500))}`;
+      const r=await fetch(url,{signal:AbortSignal.timeout(8000)});
+      const d=await r.json();
+      return d[0]?.map(x=>x?.[0]||'').join('')||null;
+    },
+    async()=>{
+      const url=`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text.slice(0,300))}&langpair=en|zh-TW`;
+      const r=await fetch(url,{signal:AbortSignal.timeout(8000)});
+      const d=await r.json();
+      return d?.responseData?.translatedText||null;
+    },
+  ];
+  for(const fn of endpoints){
+    try{
+      const res=await fn();
+      if(res&&res.length>2&&res!==text){ tCache[key]=res; return res; }
+    }catch(e){}
+  }
+  return null;
+}
+
+async function runTlQueue(){
+  if(tlRunning) return;
+  tlRunning=true;
+  while(tlQueue.length>0){
+    const batch=tlQueue.splice(0,4);
+    await Promise.all(batch.map(async a=>{
+      try{
+        a.zhTitle=await translate(a.title);
+        if(a.summary) a.zhSummary=await translate(a.summary.slice(0,200));
+      }catch(e){}
+      a.translating=false;
+      updateCard(a);
+    }));
+    if(tlQueue.length>0) await new Promise(r=>setTimeout(r,400));
+  }
+  tlRunning=false;
+}
+
+function updateCard(a){
+  const el=document.querySelector(`[data-id="${CSS.escape(String(a.id))}"]`);
+  if(!el) return;
+  const zh=el.querySelector('.tit-zh');
+  const szh=el.querySelector('.sum-zh');
+  const tlb=el.querySelector('.tling');
+  if(tlb) tlb.remove();
+  if(a.zhTitle&&zh){ zh.textContent=a.zhTitle; zh.style.opacity='1'; }
+  if(a.zhSummary&&szh){ szh.textContent=a.zhSummary; szh.style.opacity='1'; }
+}
+
+function queueTranslations(articles){
+  const en=articles.filter(a=>a.lang==='en'&&!a.zhTitle);
+  en.forEach(a=>a.translating=true);
+  tlQueue.push(...en);
+  runTlQueue();
+}
+
+/* ======================================================
+   STOCK DATA (JSONP + fetch)
+   ====================================================== */
+let stkData={};
+
+async function fetchStocks(){
+  const syms=STOCKS.map(s=>s.sym).join(',');
+  const yhUrl=`https://query1.finance.yahoo.com/v7/finance/quote?symbols=${encodeURIComponent(syms)}&fields=regularMarketPrice,regularMarketChange,regularMarketChangePercent`;
+
+  const tries=[
+    ()=>fetch('https://api.allorigins.win/get?url='+encodeURIComponent(yhUrl),{signal:AbortSignal.timeout(10000)})
+        .then(r=>r.json()).then(j=>JSON.parse(j.contents)),
+    ()=>fetch('https://corsproxy.io/?'+encodeURIComponent(yhUrl),{signal:AbortSignal.timeout(10000)}).then(r=>r.json()),
+    ()=>fetch(yhUrl,{signal:AbortSignal.timeout(10000)}).then(r=>r.json()),
+  ];
+
+  for(const fn of tries){
+    try{
+      const d=await fn();
+      const res=d?.quoteResponse?.result||[];
+      if(!res.length) continue;
+      res.forEach(q=>{ stkData[q.symbol]={price:q.regularMarketPrice,chg:q.regularMarketChange,pct:q.regularMarketChangePercent}; });
+      renderTicker(); return;
+    }catch(e){}
+  }
+  renderTickerFallback();
+}
+
+function renderTicker(){
+  const items=STOCKS.map(s=>{
+    const d=stkData[s.sym];
+    if(!d) return `<div class="ti" onclick="window.open('https://finance.yahoo.com/quote/${s.sym}','_blank')"><span>${s.flag}</span><span class="tn">${s.name}</span><span class="tp" style="color:var(--mu)">--</span></div>`;
+    const dir=d.chg>=0?'up':'dn';
+    const sign=d.chg>=0?'+':'';
+    return `<div class="ti" onclick="window.open('https://finance.yahoo.com/quote/${encodeURIComponent(s.sym)}','_blank')">
+      <span>${s.flag}</span><span class="tn">${s.name}</span>
+      <span class="tp">${fmtP(d.price,s.sym)}</span>
+      <span class="tc ${dir}">${sign}${d.pct?.toFixed(2)}%</span>
+    </div>`;
+  }).join('');
+  document.getElementById('ttr').innerHTML=items+items;
+}
+
+function renderTickerFallback(){
+  const items=STOCKS.map(s=>`<div class="ti" onclick="window.open('https://finance.yahoo.com/quote/${encodeURIComponent(s.sym)}','_blank')"><span>${s.flag}</span><span class="tn">${s.name}</span><span class="tp" style="color:var(--blue);font-size:10px">查看↗</span></div>`).join('');
+  document.getElementById('ttr').innerHTML=items+items;
+}
+
+function fmtP(p,sym){
+  if(!p) return '--';
+  return p>1000?p.toLocaleString('zh-TW',{maximumFractionDigits:0}):p.toFixed(2);
+}
+
+/* ======================================================
+   LOAD ALL NEWS
+   ====================================================== */
+async function loadNews(){
+  document.getElementById('nf').innerHTML='<div class="ldc"><div class="spin"></div>連接各大媒體中…</div>';
+  const active=SOURCES.filter(s=>srcCfg[s.id]!==false);
+  const results=await Promise.allSettled(active.map(s=>fetchRSS(s)));
+  arts=[];
+  let ok=0;
+  results.forEach(r=>{ if(r.status==='fulfilled'&&r.value.length>0){arts.push(...r.value);ok++;} });
+  arts.sort((a,b)=>b.pubDate-a.pubDate);
+
+  if(arts.length===0){
+    document.getElementById('nf').innerHTML=`
+      <div class="err">⚠️ 無法載入新聞，請檢查網路</div>
+      <div class="emp">
+        <div style="font-size:42px">📡</div>
+        <div style="font-size:15px;font-weight:700;margin:8px 0">無法取得新聞</div>
+        <div style="font-size:12px;line-height:1.8;background:var(--sur);border-radius:9px;padding:12px;border:1px solid var(--bd2);text-align:left;margin-top:8px">
+          <b>解決方式：</b><br>
+          ① 確認網路連線正常<br>
+          ② 改用 <b>Chrome</b> 瀏覽器開啟<br>
+          ③ 點「重新載入」再試
+        </div>
+        <button onclick="refreshAll()" style="margin-top:12px;background:var(--blue);color:#fff;border:none;border-radius:8px;padding:11px 0;font-size:14px;font-weight:700;cursor:pointer;width:100%">🔄 重新載入</button>
+        <div class="el">
+          <a href="https://tw.reuters.com/" target="_blank">🌐 Reuters 新聞 ↗</a>
+          <a href="https://finance.yahoo.com" target="_blank">💹 Yahoo Finance ↗</a>
+          <a href="https://www.cna.com.tw" target="_blank">🇹🇼 中央社 ↗</a>
+        </div>
+      </div>`;
+    return;
+  }
+
+  updateMood();
+  renderNews(curTab);
+  checkNotif();
+  document.getElementById('upd').textContent='最後更新：'+new Date().toLocaleString('zh-TW',{hour:'2-digit',minute:'2-digit'});
+
+  const en=arts.filter(a=>a.lang==='en').length;
+  toast(`✅ ${arts.length} 則新聞（${ok} 來源）· 翻譯 ${en} 則中…`);
+  queueTranslations(arts);
+}
+
+/* ======================================================
+   RENDER NEWS
+   ====================================================== */
+function renderNews(tab){
+  let list=arts;
+  if(tab!=='all') list=arts.filter(a=>{
+    if(tab==='business') return a.cats.includes('business');
+    if(tab==='policy')   return a.cats.includes('policy');
+    if(tab==='taiwan')   return a.cats.includes('taiwan');
+    if(tab==='us')       return a.cats.includes('us');
+    if(tab==='global')   return a.cats.includes('global');
+    return true;
+  });
+  if(!list.length){
+    document.getElementById('nf').innerHTML='<div class="emp"><div style="font-size:40px">📭</div><div>此分類暫無新聞</div></div>';
+    return;
+  }
+  document.getElementById('nf').innerHTML=list.map(cardHTML).join('');
+}
+
+function cardHTML(a){
+  const en=a.lang==='en';
+  let title='';
+  if(en){
+    if(a.zhTitle){
+      title=`<div class="tit-zh">${esc(a.zhTitle)}</div><div class="lang-div"></div><div class="tit-en">${esc(a.title)}</div>`;
+    } else if(a.translating){
+      title=`<span class="tling"><span class="tldot"></span>翻譯中…</span><div class="tit-zh" style="opacity:.35">${esc(a.title)}</div><div class="lang-div"></div><div class="tit-en">${esc(a.title)}</div>`;
+    } else {
+      title=`<div class="tit-zh">${esc(a.title)}</div>`;
+    }
+  } else {
+    title=`<div class="tit-zh">${esc(a.title)}</div>`;
+  }
+
+  let sum='';
+  if(en&&a.summary){
+    sum=a.zhSummary
+      ?`<div class="sum-zh">${esc(a.zhSummary)}</div><div class="sum-en">${esc(a.summary)}</div>`
+      :`<div class="sum-zh" style="color:var(--mu)">${esc(a.summary)}</div>`;
+  } else if(a.summary){
+    sum=`<div class="sum-zh">${esc(a.summary)}</div>`;
+  }
+
+  return `<div class="nc ${a.impact}" data-id="${esc(String(a.id))}" onclick="window.open('${esc(a.link)}','_blank')">
+    <div class="nm"><span class="ns">${esc(a.flag)} ${esc(a.source)}</span><span class="nt">${ago(a.pubDate)}</span></div>
+    ${title}${sum}
+    <div class="nfoot">
+      <span class="ibadge ${a.impact}">${a.impactLabel}</span>
+      <div style="display:flex;gap:3px;flex-wrap:wrap">${(a.sectors||[]).map(s=>`<span class="stag">${esc(s)}</span>`).join('')}</div>
+    </div>
+  </div>`;
+}
+
+function switchTab(tab,el){
+  curTab=tab;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+  renderNews(tab);
+}
+
+/* ======================================================
+   MOOD & ANALYSIS
+   ====================================================== */
+function updateMood(){
+  const bul=arts.filter(a=>a.impact==='bullish').length;
+  const br=arts.filter(a=>a.impact==='bearish').length;
+  const tot=arts.length||1;
+  document.getElementById('bcnt').textContent=bul;
+  document.getElementById('rcnt').textContent=br;
+  document.getElementById('ecnt').textContent=arts.filter(a=>a.weight>=3).length;
+  const bp=Math.round(bul/tot*100), rp=Math.round(br/tot*100);
+  const mv=document.getElementById('mood'), md=document.getElementById('moodd');
+  if(rp>50){mv.textContent='😨 偏空';mv.className='mv bear';md.textContent='負面訊息偏多，宜謹慎';}
+  else if(bp>50){mv.textContent='🚀 偏多';mv.className='mv bull';md.textContent='正面訊息偏多，氣氛樂觀';}
+  else if(rp>bp+5){mv.textContent='⚠️ 偏弱';mv.className='mv bear';md.textContent='略偏負面，持謹慎態度';}
+  else if(bp>rp+5){mv.textContent='✨ 偏強';mv.className='mv bull';md.textContent='略偏正面，可適度樂觀';}
+  else{mv.textContent='⚖️ 中性';mv.className='mv neut';md.textContent='多空均衡，注意變化';}
+  renderAnalysis(bul,br,bp,rp);
+}
+
+function renderAnalysis(bul,br,bp,rp){
+  const hi=arts.filter(a=>a.weight>=3).sort((a,b)=>b.weight-a.weight).slice(0,5);
+  const topB=arts.filter(a=>a.impact==='bullish').sort((a,b)=>b.weight-a.weight).slice(0,3);
+  const topR=arts.filter(a=>a.impact==='bearish').sort((a,b)=>b.weight-a.weight).slice(0,3);
+
+  document.getElementById('apc').innerHTML=`
+    <div class="as">
+      <h3>📊 多空強度</h3>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-bottom:4px">
+        <span style="color:var(--green)">📈 利多 ${bp}%（${bul}則）</span>
+        <span style="color:var(--red)">📉 利空 ${rp}%（${br}則）</span>
+      </div>
+      <div class="sb"><div class="sf" style="width:${bp}%;background:linear-gradient(90deg,var(--green),#34d399)"></div></div>
+    </div>
+
+    <div class="as">
+      <h3>🏭 產業影響</h3>
+      <div class="igrid">
+        ${[['💎','半導體',['半導體','科技']],['🏦','金融',['金融']],['🚢','出口',['出口']],
+           ['⚡','能源',['能源']],['🏠','房地產',['房地產']],['🛍️','消費',['消費']]].map(([ico,nm,ks])=>{
+          const s=sectorImpact(ks);
+          return `<div class="iit"><div class="ico">${ico}</div><span class="nm">${nm}</span><div class="st ${s.cls}">${s.lbl}</div></div>`;
+        }).join('')}
+      </div>
+    </div>
+
+    ${hi.length?`<div class="as"><h3>🔥 重要事件</h3><div class="evl">${hi.map(a=>`
+      <div class="evi">
+        <div class="evd ${a.impact==='bullish'?'lo':a.impact==='bearish'?'hi':'mi'}"></div>
+        <div><div class="evt"><b>${a.source}</b>：${a.zhTitle||a.title.slice(0,60)}${a.title.length>60?'…':''}</div>
+        <div style="font-size:10px;color:var(--mu);margin-top:2px">${a.impactLabel} · ${ago(a.pubDate)}</div></div>
+      </div>`).join('')}</div></div>`:''}
+
+    <div class="as">
+      <h3>💡 操作建議</h3>
+      <div class="rl">${genRecs(bp,rp)}</div>
+    </div>
+
+    ${topB.length?`<div class="as"><h3>📈 主要利多</h3><div class="evl">${topB.map(a=>`
+      <div class="evi"><div class="evd lo"></div>
+      <div class="evt"><a href="${a.link}" target="_blank" style="color:var(--green);text-decoration:none">${a.zhTitle||a.title.slice(0,65)}…</a>
+      <div style="font-size:10px;color:var(--mu)">${a.source} · ${ago(a.pubDate)}</div></div></div>`).join('')}</div></div>`:''}
+
+    ${topR.length?`<div class="as"><h3>📉 主要利空</h3><div class="evl">${topR.map(a=>`
+      <div class="evi"><div class="evd hi"></div>
+      <div class="evt"><a href="${a.link}" target="_blank" style="color:var(--red);text-decoration:none">${a.zhTitle||a.title.slice(0,65)}…</a>
+      <div style="font-size:10px;color:var(--mu)">${a.source} · ${ago(a.pubDate)}</div></div></div>`).join('')}</div></div>`:''}
+
+    <div style="background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:8px;padding:9px 11px;font-size:10px;color:#f59e0b">
+      ⚠️ 本分析為關鍵字比對，僅供參考，不構成投資建議。投資有風險，請審慎評估。
+    </div>`;
+}
+
+function sectorImpact(keys){
+  let b=0,r=0;
+  arts.forEach(a=>{
+    if(a.sectors?.some(s=>keys.includes(s))){
+      if(a.impact==='bullish') b++;
+      if(a.impact==='bearish') r++;
+    }
+  });
+  if(b===0&&r===0) return{cls:'fl',lbl:'➡️ 中性'};
+  if(r>b*1.3) return{cls:'dn',lbl:'📉 偏空'};
+  if(b>r*1.3) return{cls:'up',lbl:'📈 偏多'};
+  return{cls:'fl',lbl:'⚖️ 中性'};
+}
+
+function genRecs(bp,rp){
+  const r=[];
+  if(rp>40) r.push({c:'bear',t:'🛡️ 防禦配置',b:'負面訊息偏多，建議降低高風險成長股，增持防禦性資產（公用事業、必需消費品）。'});
+  if(bp>40) r.push({c:'bull',t:'🚀 積極布局',b:'正面訊息偏多，可分批佈局優質成長股，尤其 AI、半導體相關題材。'});
+  if(r.length===0) r.push({c:'caut',t:'⚖️ 均衡配置',b:'多空均衡，建議維持現有配置，定期定額為主。'});
+  r.push({c:'bull',t:'🎯 長線核心',b:'持有台灣 0050 或 S&P 500 ETF 等核心資產，透過時間複利穩健成長。'});
+  return r.map(x=>`<div class="ri ${x.c}"><h4>${x.t}</h4><p>${x.b}</p></div>`).join('');
+}
+
+/* ======================================================
+   NOTIFICATIONS
+   ====================================================== */
+async function toggleNotif(){
+  if(!('Notification' in window)){toast('❌ 瀏覽器不支援通知');return;}
+  if(notifOn){
+    notifOn=false;
+    document.getElementById('nb').classList.remove('on');
+    document.getElementById('ntgl').classList.remove('on');
+    toast('🔕 通知已關閉');return;
+  }
+  const p=await Notification.requestPermission();
+  if(p==='granted'){
+    notifOn=true;
+    document.getElementById('nb').classList.add('on');
+    document.getElementById('ntgl').classList.add('on');
+    toast('🔔 通知已開啟！');
+    new Notification('📊 財經情報站',{body:'即時財經通知已啟用，重大事件將第一時間通知您。'});
+  } else { toast('❌ 請在設定中允許通知權限'); }
+}
+
+function checkNotif(){
+  if(!notifOn) return;
+  arts.filter(a=>a.weight>=4).slice(0,2).forEach(a=>{
+    new Notification(`${a.impactLabel} — ${a.source}`,{body:(a.zhTitle||a.title).slice(0,100)});
+  });
+}
+
+/* ======================================================
+   AUTO REFRESH
+   ====================================================== */
+function startTimer(){ clearInterval(timer); if(autoOn) timer=setInterval(()=>{loadNews();fetchStocks();},300000); }
+function toggleAuto(){
+  autoOn=!autoOn;
+  document.getElementById('atgl').classList.toggle('on',autoOn);
+  startTimer();
+  toast(autoOn?'🔄 自動更新開啟（5分鐘）':'⏸️ 自動更新關閉');
+}
+async function refreshAll(){ toast('🔄 更新中…'); await Promise.all([loadNews(),fetchStocks()]); }
+
+/* ======================================================
+   SETTINGS
+   ====================================================== */
+function openSettings(){
+  document.getElementById('srctgls').innerHTML=SOURCES.map(s=>`
+    <div class="trow">
+      <div class="ti2"><h4>${s.flag} ${s.name}</h4><p>${s.lang==='zh'?'繁體中文':'English'}</p></div>
+      <div class="tgl ${srcCfg[s.id]!==false?'on':''}" onclick="toggleSrc('${s.id}',this)"></div>
+    </div>`).join('');
+  document.getElementById('spn').classList.add('show');
+}
+function closeSettings(){ document.getElementById('spn').classList.remove('show'); }
+function toggleSrc(id,el){ srcCfg[id]=!srcCfg[id]; el.classList.toggle('on',srcCfg[id]); }
+
+/* ======================================================
+   ANALYSIS PANEL
+   ====================================================== */
+function openAnalysis(){ document.getElementById('aov').classList.add('show'); document.getElementById('apn').classList.add('show'); document.body.style.overflow='hidden'; }
+function closeAnalysis(){ document.getElementById('aov').classList.remove('show'); document.getElementById('apn').classList.remove('show'); document.body.style.overflow=''; }
+
+/* ======================================================
+   UTILS
+   ====================================================== */
+function ago(d){
+  const m=Math.floor((Date.now()-d)/60000);
+  if(m<2) return '剛剛';
+  if(m<60) return `${m}分鐘前`;
+  const h=Math.floor(m/60); if(h<24) return `${h}小時前`;
+  return `${Math.floor(h/24)}天前`;
+}
+function esc(s){ return(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function toast(msg){ const t=document.getElementById('tst'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),3200); }
+
+/* ======================================================
+   INIT
+   ====================================================== */
+async function init(){
+  await Promise.all([loadNews(), fetchStocks()]);
+  startTimer();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+
+// Refresh on app resume after 10+ min background
+let hidAt=null;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hidAt=Date.now();}
+  else if(hidAt&&Date.now()-hidAt>600000){refreshAll();hidAt=null;}
+});
+</script>
+</body>
+</html>
